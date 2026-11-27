@@ -1,0 +1,4 @@
+port: 1234
+send_frequency: 10
+queue_max_size: 5
+hostname: "rem"
