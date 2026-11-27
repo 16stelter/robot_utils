@@ -2,15 +2,21 @@ topics:
   - name: "/chatter"
     type: "std_msgs/msg/String"
     target_ips:
-      - 10.102.143.200
+      - 192.168.0.211
+  - name: "/rem/second"
+    type: "std_msgs/msg/String"
+    target_ips:
+      - 192.168.0.211
 services:
   - name: "/add_two_ints"
     type: "example_interfaces/srv/AddTwoInts"
-    target_ip: 10.102.143.200
+    target_ips: 
+      - 192.168.0.211
 actions:
   - name: "/fibonacci"
     type: "example_interfaces/action/Fibonacci"
-    target_ip: 10.102.143.200
+    target_ips: 
+      - 192.168.0.211
 port: 1234
 send_frequency: 10
 queue_max_size: 5

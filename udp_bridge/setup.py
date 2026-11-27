@@ -21,8 +21,7 @@ setup(
     license='MIT',
     entry_points={
         'console_scripts': [
-            f"receiver = {package_name}.receiver:main",
-            f"sender = {package_name}.sender:main",
+            f"bridge = {package_name}.node:main",
         ],
     },
 )
