@@ -14,7 +14,7 @@ services:
       - 192.168.0.211
 actions:
   - name: "/fibonacci"
-    type: "example_interfaces/action/Fibonacci"
+    type: "action_tutorials_interfaces/action/Fibonacci"
     target_ips: 
       - 192.168.0.211
 port: 1234

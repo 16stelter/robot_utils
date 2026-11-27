@@ -5,8 +5,11 @@ import threading
 
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, HistoryPolicy, ReliabilityPolicy
+from rclpy.action import ActionServer, CancelResponse, GoalResponse
+from action_msgs.msg import GoalStatus
 from rclpy.serialization import serialize_message, deserialize_message
-from rosidl_runtime_py.utilities import get_message, get_service
+from rosidl_runtime_py.utilities import get_message, get_service, get_action
+from rclpy.task import Future
 
 from udp_bridge.udp_transport import UdpTransport
 from udp_bridge.common import MsgType
@@ -26,6 +29,10 @@ class BridgeClient:
         self._publishers: dict[str, Any] = {}
         self._service_servers: dict[str, Any] = {}
         self._service_timeout: float = params.get("service_timeout", 5.0)
+        self._action_servers: dict[str, Any] = {}
+        self._action_timeout: float = params.get("action_timeout", 5.0)
+        self._pending_goals: dict[int, dict[str, Any]] = {}
+        self._request_to_goal_id: dict[int, int] = {}
         self._pending_requests: dict[int, tuple[threading.Event, list[bytes | None]]] = {}
         self._pending_lock = threading.Lock()
 
@@ -37,13 +44,11 @@ class BridgeClient:
         elif msg_type == MsgType.SRV_RESP:
             self.handle_service_response(msg_id, payload)
         elif msg_type == MsgType.ACT_GOAL_RESP:
-            pass
+            self.handle_action_goal_response(msg_id, payload)
         elif msg_type == MsgType.ACT_FEEDBACK:
-            pass
+            self.handle_action_feedback(msg_id, payload)
         elif msg_type == MsgType.ACT_RESULT:
-            pass
-        elif msg_type == MsgType.ACK:
-            pass
+            self.handle_action_result(msg_id, payload)
 
     def handle_advertise(self, sender_hostname: str, msg_id: int, payload: bytes, source: tuple[str, int]):
         if sender_hostname == self.hostname:
@@ -107,7 +112,103 @@ class BridgeClient:
             self._service_servers[local_name] = self.node.create_service(srv_cls, local_name, service_callback)
             self.node.get_logger().info(f"Created service server for {local_name} with type {interface_type}")
 
-        
+        elif ad_type == MsgType.ACT_GOAL:
+            if remote_name.startswith(f"/{self.hostname}/") or remote_name.startswith(f"{self.hostname}/"):
+                local_name = remote_name[len(self.hostname) + 1 :]
+            elif remote_name.startswith("/"):
+                local_name = f"/{sender_hostname}{remote_name}"
+            else:
+                local_name = f"/{sender_hostname}/{remote_name}"
+
+            if local_name in self._action_servers:
+                return
+
+            try:
+                act_cls = get_action(interface_type)
+            except Exception as e:
+                self.node.get_logger().error(f"Could not get action class for type {interface_type} with error {e}")
+                return
+
+            remote_name_bytes = remote_name.encode("utf-8")
+            header = bytes([MsgType.ACT_GOAL]) + struct.pack("!H", len(remote_name_bytes)) + remote_name_bytes
+
+            def goal_callback(goal_request):
+                raw_goal = serialize_message(goal_request)
+                entry = {
+                    "act_cls": act_cls,
+                    "accepted_event": threading.Event(),
+                    "done_future": Future(executor=self.node.executor),
+                    "accepted": None,
+                    "goal_handle": None,
+                    "feedback": [],
+                    "result": None,
+                }
+                with self._pending_lock:
+                    goal_id = self.udp_transport.send(header + raw_goal, source)
+                    self._pending_goals[goal_id] = entry
+                    self._request_to_goal_id[id(goal_request)] = goal_id
+                if not entry["accepted_event"].wait(timeout=self._action_timeout) or not entry["accepted"]:
+                    with self._pending_lock:
+                        self._pending_goals.pop(goal_id, None)
+                        self._request_to_goal_id.pop(id(goal_request), None)
+                    self.node.get_logger().warning(f"Action goal for {local_name} was not accepted or timed out")
+                    return GoalResponse.REJECT
+                return GoalResponse.ACCEPT
+
+            def cancel_callback(goal_handle):
+                with self._pending_lock:
+                    goal_id = self._request_to_goal_id.get(id(goal_handle.request))
+                if goal_id is None:
+                    return CancelResponse.REJECT
+                self.udp_transport.send(bytes([MsgType.ACT_CANCEL]), source, goal_id)
+                return CancelResponse.ACCEPT
+
+            async def execute_callback(goal_handle):
+                req_id = id(goal_handle.request)
+                with self._pending_lock:
+                    goal_id = self._request_to_goal_id.get(req_id)
+                    entry = self._pending_goals.get(goal_id) if goal_id is not None else None
+                    if goal_id is None or entry is None:
+                        self._request_to_goal_id.pop(req_id, None)
+                        goal_handle.abort()
+                        return act_cls.Result()
+                    entry["goal_handle"] = goal_handle
+                    queued_feedback = list(entry["feedback"])
+                    entry["feedback"].clear()
+                for raw_feedback in queued_feedback:
+                    try:
+                        goal_handle.publish_feedback(deserialize_message(raw_feedback, act_cls.Feedback))
+                    except Exception as e:
+                        self.node.get_logger().error(f"Could not deserialize feedback for action {local_name} with error {e}")
+                await entry["done_future"]
+                with self._pending_lock:
+                    self._pending_goals.pop(goal_id, None)
+                    self._request_to_goal_id.pop(req_id, None)
+                status, raw_result = entry["result"]
+                try:
+                    result_msg = deserialize_message(raw_result, act_cls.Result)
+                except Exception as e:
+                    self.node.get_logger().error(f"Could not deserialize result for action {local_name} with error {e}")
+                    goal_handle.abort()
+                    return act_cls.Result()
+                if status == GoalStatus.STATUS_SUCCEEDED:
+                    goal_handle.succeed()
+                elif status == GoalStatus.STATUS_CANCELED:
+                    goal_handle.canceled()
+                else:
+                    goal_handle.abort()
+                return result_msg
+
+            self._action_servers[local_name] = ActionServer(
+                self.node,
+                act_cls,
+                local_name,
+                execute_callback=execute_callback,
+                goal_callback=goal_callback,
+                cancel_callback=cancel_callback,
+            )
+            self.node.get_logger().info(f"Created action server for {local_name} with type {interface_type}")
+
     def handle_topic(self, sender_hostname: str, payload: bytes):
         if len(payload) < 4:
             return
@@ -146,3 +247,43 @@ class BridgeClient:
         event, result_container = pending
         result_container[0] = payload
         event.set()
+
+    def handle_action_goal_response(self, msg_id: int, payload: bytes):
+        accepted = bool(payload[0]) if payload else False
+        with self._pending_lock:
+            entry = self._pending_goals.get(msg_id)
+            if entry is None:
+                return
+            entry["accepted"] = accepted
+            entry["accepted_event"].set()
+
+    def handle_action_feedback(self, msg_id: int, payload: bytes):
+        with self._pending_lock:
+            entry = self._pending_goals.get(msg_id)
+            if entry is None:
+                return
+            act_cls = entry["act_cls"]
+            goal_handle = entry["goal_handle"]
+            if goal_handle is None:
+                entry["feedback"].append(payload)
+                return
+        try:
+            goal_handle.publish_feedback(deserialize_message(payload, act_cls.Feedback))
+        except Exception as e:
+            self.node.get_logger().error(f"Could not deserialize feedback for action with error {e}")
+
+    def handle_action_result(self, msg_id: int, payload: bytes):
+        if len(payload) < 1:
+            return
+        status = struct.unpack_from("!b", payload)[0]
+        raw_result = payload[1:]
+        with self._pending_lock:
+            entry = self._pending_goals.get(msg_id)
+            if entry is None:
+                return
+            entry["result"] = (status, raw_result)
+            if entry["accepted"] is None:
+                entry["accepted"] = True
+                entry["accepted_event"].set()
+            if not entry["done_future"].done():
+                entry["done_future"].set_result(None)

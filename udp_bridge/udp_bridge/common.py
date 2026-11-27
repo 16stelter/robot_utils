@@ -20,11 +20,9 @@ CLIENT_TYPES = {
     MsgType.ACT_GOAL_RESP,
     MsgType.ACT_FEEDBACK,
     MsgType.ACT_RESULT,
-    MsgType.ACK,
 }
 
 SERVER_TYPES = {
-    MsgType.TOPIC,
     MsgType.SRV_REQ,
     MsgType.ACT_GOAL,
     MsgType.ACT_CANCEL,
