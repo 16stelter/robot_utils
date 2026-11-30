@@ -21,40 +21,28 @@ def yaw_from_quaternion(x, y, z, w):
     yaw_z = math.atan2(t1, t2)
     return yaw_z
 
-def pure_pursuit(current_x, current_y, current_heading, path, index, rot_limit=0.0, speed=0.5):
-    done = False
-    target_point = path[index]
+def pure_pursuit(x, y, heading, path, index,
+                 max_w=0.5, speed=0.5, turn_in_place_thresh=0.8, k=1.0):
+    tx, ty = path[index]
+    dist = math.hypot(tx - x, ty - y)
 
-    target_heading = math.atan2(target_point[1] - current_y,
-                                target_point[0] - current_x)
-
-    desired_steering_angle = target_heading - current_heading
-    desired_steering_angle = (desired_steering_angle + math.pi) % (2 * math.pi) - math.pi
-
-
-    final_dist = math.hypot(current_x - target_point[0],
-                            current_y - target_point[1])
-
-    if abs(desired_steering_angle) > math.pi / 2 or (rot_limit > 0.0 and abs(desired_steering_angle) > rot_limit):
-        v = 0.0
-    else:
-        speed_scale = math.cos(abs(desired_steering_angle))
-        v = speed * max(speed_scale, 0.0)
-
-    if rot_limit > 0.0:
-        if desired_steering_angle > rot_limit:
-            desired_steering_angle = rot_limit
-        elif desired_steering_angle < -rot_limit:
-            desired_steering_angle = -rot_limit
-
-    if final_dist < 0.2:
-        v = 0.0
+    if dist < 0.2:
         index += 1
-        if index >= len(path):
-            done = True
+        return 0.0, 0.0, index, index >= len(path)
 
-    return v, desired_steering_angle * 2, index, done
+    err = math.atan2(ty - y, tx - x) - heading
+    err = (err + math.pi) % (2 * math.pi) - math.pi
 
+    if abs(err) > turn_in_place_thresh:
+        v = 0.0                                   # rotate in place
+    else:
+        v = speed * max(math.cos(err), 0.0)       # smooth falloff
+        v = min(v, 0.5 * dist)                    # slow down near target
+
+    w = max(-max_w, min(max_w, k * err))
+    if dist < 0.4:                                # avoid bearing blow-up up close
+        w *= dist / 0.4
+    return v, w, index, False
 
 # ROS2 Node for Pure Pursuit algorithm
 class PurePursuitNode(Node):
@@ -123,7 +111,8 @@ class PurePursuitNode(Node):
         self.index = 0
         result = NavigateThroughPoses.Result()
         twist = Twist()
-
+        
+        aligned = False
         while self.path:
             if goal_handle.is_cancel_requested:
                 goal_handle.canceled()

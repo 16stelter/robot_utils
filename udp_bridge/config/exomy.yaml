@@ -1,18 +1,33 @@
 encryption_key: "planetary"
 topics: 
   - name: "/camera/color/image_raw/compressed"
+    type: "sensor_msgs/msg/CompressedImage"
     target_ips:
       - 192.168.122.1
   - name: "/camera/color/camera_info"
+    type: "sensor_msgs/msg/CameraInfo"
     target_ips:
       - 192.168.122.1
   - name: "/camera/imu"
+    type: "sensor_msgs/msg/Imu"
     target_ips:
       - 192.168.122.1
   - name: "/tf"
+    type: "tf2_msgs/msg/TFMessage"
     target_ips:
       - 192.168.122.1
   - name: "/tf_static"
+    type: "tf2_msgs/msg/TFMessage"
+    target_ips:
+      - 192.168.122.1
+actions:
+  - name: "/navigate_through_poses"
+    type: "nav2_msgs/action/NavigateThroughPoses"
+    target_ips:
+      - 192.168.122.1
+services:
+  - name: "/set_origin"
+    type: "robot_localization/srv/SetPose"
     target_ips:
       - 192.168.122.1
 port: 1234
