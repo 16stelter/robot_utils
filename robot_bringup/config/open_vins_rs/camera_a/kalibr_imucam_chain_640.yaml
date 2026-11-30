@@ -12,5 +12,5 @@ cam0:
   distortion_model: radtan
   intrinsics: [600.9167499224078, 603.6074650430726, 327.79284117978375, 241.37066971806777]
   resolution: [640, 480]
-  rostopic: /camera/camera/color/image_raw
+  rostopic: /camera/color/image_raw
   timeshift_cam_imu: 0.01664225373018592

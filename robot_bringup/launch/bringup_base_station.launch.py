@@ -37,7 +37,11 @@ def launch_setup(context, *args, **kwargs):
       {"save_total_state": False},
       {"config_path": os.path.join(get_package_share_directory('robot_bringup'), 'config', 'open_vins_rs', 'camera_a', 'estimator_config_320.yaml')},
     ],
-  remappings=[("/tf", "tf_ov"), ("/tf_static", "tf_static_ov")], # i would like to disable this entirely, but openvins has no option to disable tf publishing, so we remap it to a dummy topic
+  remappings=[("/tf", "tf_ov"), 
+              ("/tf_static", "tf_static_ov"),
+              ("/camera/imu", "/exomy/camera/imu"),
+              ("/camera/color/image_raw", "/exomy/camera/color/image_raw"),
+              ("/camera/color/camera_info", "/exomy/camera/color/camera_info")],
   )
 
   image_transport_cmd = Node(
@@ -58,7 +62,7 @@ def launch_setup(context, *args, **kwargs):
     executable='rviz2',
     name='rviz2',
     namespace=namespace,
-    arguments=['-d', os.path.join(get_package_share_directory('exomy_description'), 'config', 'open_vins', 'display_ros2.rviz')],
+    arguments=['-d', os.path.join(get_package_share_directory('robot_bringup'), 'config', 'open_vins_rs', 'display_ros2.rviz')],
     condition=IfCondition(use_rviz),
     remappings=[("/tf", "tf"), ("/tf_static", "tf_static")],
   )

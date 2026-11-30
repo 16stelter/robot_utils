@@ -6,10 +6,8 @@ Panels:
       Expanded:
         - /Global Options1
         - /Status1
-        - /TF1
         - /TF1/Frames1
         - /PointCloud21/Topic1
-        - /Image1
         - /Image1/Topic1
       Splitter Ratio: 0.5
     Tree Height: 470
@@ -30,7 +28,7 @@ Panels:
     Experimental: false
     Name: Time
     SyncMode: 0
-    SyncSource: PointCloud2
+    SyncSource: ""
 Visualization Manager:
   Class: ""
   Displays:
@@ -81,31 +79,13 @@ Visualization Manager:
           Value: false
         camera_link:
           Value: true
-        odom:
-          Value: true
       Marker Scale: 1
       Name: TF
       Show Arrows: true
       Show Axes: true
       Show Names: false
       Tree:
-        odom:
-          camera_link:
-            camera_accel_frame:
-              camera_accel_optical_frame:
-                {}
-            camera_color_frame:
-              camera_color_optical_frame:
-                {}
-            camera_depth_frame:
-              camera_depth_optical_frame:
-                {}
-            camera_gyro_frame:
-              camera_gyro_optical_frame:
-                {}
-              camera_imu_frame:
-                camera_imu_optical_frame:
-                  {}
+        {}
       Update Interval: 0
       Value: true
     - Alpha: 1
@@ -267,8 +247,8 @@ Visualization Manager:
       Autocompute Intensity Bounds: true
       Class: grid_map_rviz_plugin/GridMap
       Color: 200; 200; 200
-      Color Layer: elevation
-      Color Transformer: GridMapLayer
+      Color Layer: color
+      Color Transformer: ColorLayer
       Enabled: true
       Height Layer: elevation
       Height Transformer: GridMapLayer
@@ -287,7 +267,7 @@ Visualization Manager:
         History Policy: Keep Last
         Reliability Policy: Reliable
         Value: /map
-      Use Rainbow: true
+      Use Rainbow: false
       Value: true
     - Class: rviz_default_plugins/Image
       Enabled: true
@@ -349,7 +329,7 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz_default_plugins/Orbit
-      Distance: 2.9084324836730957
+      Distance: 9.212141036987305
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1

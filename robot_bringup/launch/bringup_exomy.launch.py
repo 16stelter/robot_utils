@@ -64,14 +64,14 @@ def launch_setup(context, *args, **kwargs):
             condition=IfCondition(use_realsense),
     )
 
-    udp_bridge_cmd = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            os.path.join(get_package_share_directory('udp_bridge'), 'launch', 'udp_bridge.launch.py')),
-            launch_arguments={
-                'namespace': namespace,
-                'config_file': 'exomy.yaml',
-            }.items(),
-            condition=IfCondition(use_udp_bridge),
+    udp_bridge_cmd = Node (
+        package = 'udp_bridge',
+        executable = 'bridge',
+        name = 'udp_bridge',
+        namespace = namespace,
+        output = 'screen',
+        parameters=[{'config_file': os.path.join(get_package_share_directory('udp_bridge'), 'config', 'exomy.yaml')}],
+        condition=IfCondition(use_udp_bridge),
     )
 
     robot_desc_cmd = IncludeLaunchDescription(
