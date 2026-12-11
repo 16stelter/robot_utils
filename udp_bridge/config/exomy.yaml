@@ -1,21 +1,28 @@
 encryption_key: "planetary"
 topics: 
-  - name: "/camera/color/image_raw/compressed"
-    target_ips:
-      - 192.168.122.1
-  - name: "/camera/color/camera_info"
-    target_ips:
-      - 192.168.122.1
-  - name: "/camera/imu"
-    target_ips:
-      - 192.168.122.1
   - name: "/tf"
+    type: "tf2_msgs/msg/TFMessage"
     target_ips:
       - 192.168.122.1
   - name: "/tf_static"
+    type: "tf2_msgs/msg/TFMessage"
+    target_ips:
+      - 192.168.122.1
+  - name: "/jetson/trackhist/compressed"
+    type: "sensor_msgs/msg/CompressedImage"
+    target_ips:
+      - 192.168.122.1
+actions:
+  - name: "/navigate_through_poses"
+    type: "nav2_msgs/action/NavigateThroughPoses"
+    target_ips:
+      - 192.168.122.1
+services:
+  - name: "/set_origin"
+    type: "robot_localization/srv/SetPose"
     target_ips:
       - 192.168.122.1
 port: 1234
-send_frequency: 300
+send_frequency: 10
 sender_queue_max_size: 5
 hostname: "exomy"

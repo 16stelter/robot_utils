@@ -1,0 +1,14 @@
+topics:
+  - name: "/odomimu"
+    type: "nav_msgs/msg/Odometry"
+    target_ips:
+      - 192.168.123.2
+  - name: "/trackhist/compressed"
+    type: "sensor_msgs/msg/CompressedImage"
+    target_ips:
+      - 192.168.123.2
+port: 1234
+send_frequency: 30
+sender_queue_max_size: 5
+hostname: "jetson"
+
