@@ -8,10 +8,6 @@ topics:
     type: "sensor_msgs/msg/CameraInfo"
     target_ips:
       - 192.168.122.1
-  - name: "/camera/imu"
-    type: "sensor_msgs/msg/Imu"
-    target_ips:
-      - 192.168.122.1
   - name: "/tf"
     type: "tf2_msgs/msg/TFMessage"
     target_ips:
@@ -31,6 +27,6 @@ services:
     target_ips:
       - 192.168.122.1
 port: 1234
-send_frequency: 300
+send_frequency: 10
 sender_queue_max_size: 5
 hostname: "exomy"

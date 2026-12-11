@@ -1,5 +1,5 @@
 topics:
-  - name: "/exomy/odomimu"
+  - name: "/odomimu"
     type: "nav_msgs/msg/Odometry"
     target_ips:
       - 192.168.123.2
