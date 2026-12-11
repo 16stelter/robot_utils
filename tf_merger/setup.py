@@ -1,13 +1,17 @@
 from setuptools import find_packages, setup
+import glob
 
-package_name = 'robot_utils'
+package_name = 'tf_merger'
 
 setup(
     name=package_name,
     version='0.0.0',
     packages=find_packages(exclude=['test']),
     data_files=[
+        ('share/ament_index/resource_index/packages', ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
+        ("share/" + package_name + "/config", glob.glob("config/*.yaml")),
+
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -17,7 +21,7 @@ setup(
     license='TODO: License declaration',
     entry_points={
         'console_scripts': [
-            'tf_merger = robot_utils.tf_merger:main'
+            'tf_merger = tf_merger.tf_merger:main'
         ],
     },
 )
