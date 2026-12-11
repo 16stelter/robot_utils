@@ -6,6 +6,7 @@ topics:
       - 192.168.122.1
   - name: "/tf_static"
     type: "tf2_msgs/msg/TFMessage"
+    transient_local: true
     target_ips:
       - 192.168.122.1
   - name: "/jetson/trackhist/compressed"

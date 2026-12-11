@@ -1,10 +1,10 @@
 import os, yaml
 from launch import LaunchDescription
 from launch.substitutions import LaunchConfiguration
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction, GroupAction
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.conditions import IfCondition
-from launch_ros.actions import Node
+from launch_ros.actions import Node, SetRemap
 from ament_index_python.packages import get_package_share_directory
 from tempfile import NamedTemporaryFile
 
@@ -13,7 +13,10 @@ def launch_setup(context, *args, **kwargs):
   use_udp_bridge = LaunchConfiguration('udp_bridge').perform(context).lower()
   use_rviz = LaunchConfiguration('rviz').perform(context).lower()
 
-  realsense_cmd = IncludeLaunchDescription(
+  realsense_cmd = GroupAction([
+    SetRemap(src='/tf', dst='/exomy/tf'),
+    SetRemap(src='/tf_static', dst='/exomy/tf_static'),
+    IncludeLaunchDescription(
       PythonLaunchDescriptionSource(
           os.path.join(get_package_share_directory('realsense2_camera'), 'launch', 'rs_launch.py')),
           launch_arguments={
@@ -25,7 +28,8 @@ def launch_setup(context, *args, **kwargs):
               'rgb_camera.color_profile': '320x240x60',
               'enable_depth': 'false'
           }.items(),
-  )
+    )
+  ])
 
   openvins_cmd = Node(
     package="ov_msckf",

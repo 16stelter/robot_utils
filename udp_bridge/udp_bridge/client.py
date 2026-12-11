@@ -2,14 +2,16 @@ import os
 from typing import Any
 import struct
 import threading
+from collections import deque
 
 from rclpy.node import Node
-from rclpy.qos import QoSProfile, HistoryPolicy, ReliabilityPolicy
+from rclpy.qos import QoSProfile, HistoryPolicy, ReliabilityPolicy, DurabilityPolicy
 from rclpy.action import ActionServer, CancelResponse, GoalResponse
 from action_msgs.msg import GoalStatus
 from rclpy.serialization import serialize_message, deserialize_message
 from rosidl_runtime_py.utilities import get_message, get_service, get_action
 from rclpy.task import Future
+
 
 from udp_bridge.udp_transport import UdpTransport
 from udp_bridge.common import MsgType
@@ -27,8 +29,15 @@ class BridgeClient:
             history=HistoryPolicy.KEEP_LAST,
             depth=params.get("queue_max_size", 5),
         )
+        self._latched_qos = QoSProfile(
+            reliability=ReliabilityPolicy.RELIABLE,
+            history=HistoryPolicy.KEEP_LAST,
+            depth=params.get("queue_max_size", 5),
+            durability=DurabilityPolicy.TRANSIENT_LOCAL,
+        )
 
         self._publishers: dict[str, Any] = {}
+        self._seen_latched: dict[str, deque[bytes]] = {}
         self._service_servers: dict[str, Any] = {}
         self._service_timeout: float = params.get("service_timeout", 5.0)
         self._action_servers: dict[str, Any] = {}
@@ -205,14 +214,14 @@ class BridgeClient:
             self.node.get_logger().info(f"Created action server for {local_name} with type {interface_type}")
 
     def handle_topic(self, sender_hostname: str, payload: bytes):
-        if len(payload) < 4:
+        if len(payload) < 5:
             return
-        name_len, type_len = struct.unpack("!HH", payload[:4])
-        header_end = 4 + name_len + type_len
+        transient_local, name_len, type_len = struct.unpack("!BHH", payload[:5])
+        header_end = 5 + name_len + type_len
         if len(payload) < header_end:
             return
-        name = payload[4 : 4 + name_len].decode("utf-8")
-        topic_type = payload[4 + name_len : header_end].decode("utf-8")
+        name = payload[5 : 5 + name_len].decode("utf-8")
+        topic_type = payload[5 + name_len : header_end].decode("utf-8")
         raw_msg = payload[header_end:]
 
         if name.startswith(f"/{self.hostname}/") or name.startswith(f"{self.hostname}/"):
@@ -228,10 +237,16 @@ class BridgeClient:
             except Exception as e:
                 self.node.get_logger().error(f"Could not get message class for type {topic_type} with error {e}")
                 return
-            self._publishers[name] = self.node.create_publisher(msg_cls, name, qos_profile=self._qos)
+            qos_profile = self._latched_qos if transient_local else self._qos
+            self._publishers[name] = self.node.create_publisher(msg_cls, name, qos_profile=qos_profile)
             self.node.get_logger().info(f"Created publisher for topic {name} with type {topic_type}")
         pub = self._publishers[name]
         if pub is not None:
+            if transient_local:
+                seen = self._seen_latched.setdefault(name, deque(maxlen=self._latched_qos.depth))
+                if raw_msg in seen:
+                    return
+                seen.append(raw_msg)
             pub.publish(raw_msg)
 
     def handle_service_response(self, msg_id: int, payload: bytes):

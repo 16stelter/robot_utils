@@ -7,6 +7,15 @@ topics:
     type: "sensor_msgs/msg/CompressedImage"
     target_ips:
       - 192.168.123.2
+  - name: "/exomy/tf"
+    type: "tf2_msgs/msg/TFMessage"
+    target_ips:
+      - 192.168.123.2
+  - name: "/exomy/tf_static"
+    type: "tf2_msgs/msg/TFMessage"
+    transient_local: true
+    target_ips:
+      - 192.168.123.2
 port: 1234
 send_frequency: 30
 sender_queue_max_size: 5

@@ -6,7 +6,7 @@ import struct
 import threading
 
 from rclpy.node import Node
-from rclpy.qos import QoSProfile, HistoryPolicy, ReliabilityPolicy
+from rclpy.qos import QoSProfile, HistoryPolicy, ReliabilityPolicy, DurabilityPolicy
 from rclpy.action import ActionClient
 from rosidl_runtime_py.utilities import get_message, get_service, get_action
 from rclpy.serialization import serialize_message, deserialize_message
@@ -31,6 +31,7 @@ class BridgeServer:
 
         self._subscriptions = []
         self._topics: list[tuple[deque[bytes], list[str]]] = []
+        self._latched_topics: list[tuple[deque[bytes], list[str]]] = []
         self._service_clients: dict[str, tuple[Any, Any]] = {}
         self._action_clients: dict[str, tuple[Any, Any]] = {}
         self._active_goals: dict[tuple[str, int], Any] = {}
@@ -43,27 +44,39 @@ class BridgeServer:
             name = topic["name"]
             topic_type = topic["type"]
             target_ips = topic.get("target_ips", [])
+            transient_local = topic.get("transient_local", False)
 
             msg_cls = get_message(topic_type)
             name_bytes = name.encode("utf-8")
             type_bytes = topic_type.encode("utf-8")
             header = (
                 bytes([MsgType.TOPIC])
-                + struct.pack("!HH", len(name_bytes), len(type_bytes))
+                + struct.pack("!BHH", int(transient_local), len(name_bytes), len(type_bytes))
                 + name_bytes
                 + type_bytes
             )
             queue: deque[bytes] = deque(maxlen=queue_size)
+            latched_cache: deque[bytes] | None = deque(maxlen=queue_size) if transient_local else None
+            topic_qos = qos
+            if transient_local:
+                topic_qos = QoSProfile(
+                    reliability=ReliabilityPolicy.RELIABLE,
+                    history=HistoryPolicy.KEEP_LAST,
+                    depth=queue_size,
+                    durability=DurabilityPolicy.TRANSIENT_LOCAL,
+                )
 
             sub = self.node.create_subscription(
                 msg_cls,
                 name,
-                lambda msg, q=queue, h=header: self._message_callback(msg, q, h),
-                qos,
+                lambda msg, q=queue, h=header, lc=latched_cache: self._message_callback(msg, q, h, lc),
+                topic_qos,
                 raw=True,
             )
             self._subscriptions.append(sub)
             self._topics.append((queue, target_ips))
+            if latched_cache is not None:
+                self._latched_topics.append((latched_cache, target_ips))
 
         for service in params.get("services", []):
             name = service["name"]
@@ -106,11 +119,14 @@ class BridgeServer:
                 self._ads[("act", name)] = (header, set(target_ips))
 
         self._send_timer = self.node.create_timer(1.0 / send_frequency, self.send_tick)
-        if self._ads:
+        if self._ads or self._latched_topics:
             self._advertise_timer = self.node.create_timer(1.0 / advertise_frequency, self.advertise_tick)
 
-    def _message_callback(self, data, queue, header):
-        queue.append(header + data)
+    def _message_callback(self, data, queue, header, latched_cache=None):
+        packet = header + data
+        queue.append(packet)
+        if latched_cache is not None:
+            latched_cache.append(packet)
 
     def send_tick(self):
         for queue, target_ips in self._topics:
@@ -118,8 +134,12 @@ class BridgeServer:
                 self.udp_transport.send(queue.popleft(), target_ips)
 
     def advertise_tick(self):
+        for latched_cache, target_ips in self._latched_topics:
+            if target_ips:
+                for packet in list(latched_cache):
+                    self.udp_transport.send(packet, target_ips)
         with self._advertise_lock:
-            if not self._ads:
+            if not self._ads and not self._latched_topics:
                 self._advertise_timer.cancel()
                 return
             ads_to_send = [
@@ -277,6 +297,6 @@ class BridgeServer:
             if not target_ips:
                 del self._ads[name]
                 self.node.get_logger().info(f"All clients acknowledged advertisement for {name[1]}")
-                if not self._ads:
+                if not self._ads and not self._latched_topics:
                     self._advertise_timer.cancel()
                     self.node.get_logger().info("All advertisements acknowledged.")
