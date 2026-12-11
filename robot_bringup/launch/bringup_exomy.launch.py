@@ -44,11 +44,6 @@ def launch_setup(context, *args, **kwargs):
         condition=IfCondition(use_udp_bridge),
     )
 
-    robot_desc_cmd = IncludeLaunchDescription(
-      PythonLaunchDescriptionSource(
-        os.path.join(robot_desc_dir, 'launch', 'robot.launch.py')),
-        launch_arguments={'namespace': namespace, 'prefix': ns_prefix}.items())
-
     odom_cmd = Node(
         package='exomy',
         executable='odometry_node',

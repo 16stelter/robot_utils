@@ -20,8 +20,10 @@ class BridgeClient:
         self.udp_transport = udp_transport
         self.hostname = self.udp_transport.hostname
 
+        # We do not preserve original QoS settings.
+        # By forcing RELIABLE, we ensure that all subscribers can use the bridge.
         self._qos = QoSProfile(
-            reliability=ReliabilityPolicy.BEST_EFFORT,
+            reliability=ReliabilityPolicy.RELIABLE,
             history=HistoryPolicy.KEEP_LAST,
             depth=params.get("queue_max_size", 5),
         )
@@ -68,14 +70,14 @@ class BridgeClient:
         remote_name = payload[5 : 5 + name_len].decode("utf-8")
         interface_type = payload[5 + name_len : header_end].decode("utf-8")
 
-        if ad_type == MsgType.SRV_REQ:
-            if remote_name.startswith(f"/{self.hostname}/") or remote_name.startswith(f"{self.hostname}/"):
-                local_name = remote_name[len(self.hostname) + 1 :]
-            elif remote_name.startswith("/"):
-                local_name = f"/{sender_hostname}{remote_name}"
-            else:
-                local_name = f"/{sender_hostname}/{remote_name}"
+        if remote_name.startswith(f"/{self.hostname}/") or remote_name.startswith(f"{self.hostname}/"):
+            local_name = remote_name[len(self.hostname) + 1 :]
+        elif remote_name.startswith("/"):
+            local_name = f"/{sender_hostname}{remote_name}"
+        else:
+            local_name = f"/{sender_hostname}/{remote_name}"
 
+        if ad_type == MsgType.SRV_REQ:
             if local_name in self._service_servers:
                 return
 
@@ -113,13 +115,6 @@ class BridgeClient:
             self.node.get_logger().info(f"Created service server for {local_name} with type {interface_type}")
 
         elif ad_type == MsgType.ACT_GOAL:
-            if remote_name.startswith(f"/{self.hostname}/") or remote_name.startswith(f"{self.hostname}/"):
-                local_name = remote_name[len(self.hostname) + 1 :]
-            elif remote_name.startswith("/"):
-                local_name = f"/{sender_hostname}{remote_name}"
-            else:
-                local_name = f"/{sender_hostname}/{remote_name}"
-
             if local_name in self._action_servers:
                 return
 
