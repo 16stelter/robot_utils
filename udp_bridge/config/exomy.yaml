@@ -1,19 +1,15 @@
 encryption_key: "planetary"
 topics: 
-  - name: "/camera/color/image_raw/compressed"
-    type: "sensor_msgs/msg/CompressedImage"
-    target_ips:
-      - 192.168.122.1
-  - name: "/camera/color/camera_info"
-    type: "sensor_msgs/msg/CameraInfo"
-    target_ips:
-      - 192.168.122.1
   - name: "/tf"
     type: "tf2_msgs/msg/TFMessage"
     target_ips:
       - 192.168.122.1
   - name: "/tf_static"
     type: "tf2_msgs/msg/TFMessage"
+    target_ips:
+      - 192.168.122.1
+  - name: "/jetson/trackhist/compressed"
+    type: "sensor_msgs/msg/CompressedImage"
     target_ips:
       - 192.168.122.1
 actions:
