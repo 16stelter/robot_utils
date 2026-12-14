@@ -22,6 +22,11 @@ def launch_setup(context, *args, **kwargs):
             os.path.join(robot_lowlevel_dir, 'exomy.launch.py')),
             launch_arguments={'namespace': namespace}.items())
 
+    robot_desc_cmd = IncludeLaunchDescription(
+      PythonLaunchDescriptionSource(
+        os.path.join(robot_desc_dir, 'launch', 'robot.launch.py')),
+        launch_arguments={'namespace': namespace, 'prefix': ns_prefix}.items())
+
     arducam_node_cmd = Node(
         package = 'arducam_rclpy_tof_pointcloud',
         executable = 'tof_pointcloud',

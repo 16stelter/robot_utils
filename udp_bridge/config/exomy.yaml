@@ -24,6 +24,6 @@ services:
     target_ips:
       - 192.168.122.1
 port: 1234
-send_frequency: 10
+send_frequency: 200
 sender_queue_max_size: 5
 hostname: "exomy"

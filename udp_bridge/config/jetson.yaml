@@ -17,7 +17,7 @@ topics:
     target_ips:
       - 192.168.123.2
 port: 1234
-send_frequency: 30
+send_frequency: 200
 sender_queue_max_size: 5
 hostname: "jetson"
 
