@@ -1,18 +1,30 @@
 encryption_key: "planetary"
-topics: 
+topics:
   - name: "/utlidar/robot_odom"
-    target_ips:
-      - 192.168.122.1
-  - name: "/joint_states"
+    type: "nav_msgs/msg/Odometry"
     target_ips:
       - 192.168.122.1
   - name: "/tf"
+    type: "tf2_msgs/msg/TFMessage"
     target_ips:
       - 192.168.122.1
   - name: "/tf_static"
+    type: "tf2_msgs/msg/TFMessage"
+    transient_local: true
     target_ips:
       - 192.168.122.1
   - name: "/utlidar/cloud_deskewed"
+    type: "sensor_msgs/msg/PointCloud2"
+    target_ips:
+      - 192.168.122.1
+actions:
+  - name: "/navigate_through_poses"
+    type: "nav2_msgs/action/NavigateThroughPoses"
+    target_ips:
+      - 192.168.122.1
+services:
+  - name: "/set_origin"
+    type: "robot_localization/srv/SetPose"
     target_ips:
       - 192.168.122.1
 port: 1234

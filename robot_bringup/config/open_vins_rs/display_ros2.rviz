@@ -7,10 +7,8 @@ Panels:
         - /Global Options1
         - /Status1
         - /TF1/Frames1
-        - /PointCloud21/Topic1
-        - /Image1/Topic1
       Splitter Ratio: 0.5
-    Tree Height: 396
+    Tree Height: 511
   - Class: rviz_common/Selection
     Name: Selection
   - Class: rviz_common/Tool Properties
@@ -57,45 +55,155 @@ Visualization Manager:
       Frame Timeout: 15
       Frames:
         All Enabled: false
-        DRV_LF_link:
+        exomy/DRV_LF_link:
           Value: true
-        DRV_LM_link:
+        exomy/DRV_LM_link:
           Value: true
-        DRV_LR_link:
+        exomy/DRV_LR_link:
           Value: true
-        DRV_RF_link:
+        exomy/DRV_RF_link:
           Value: true
-        DRV_RM_link:
+        exomy/DRV_RM_link:
           Value: true
-        DRV_RR_link:
+        exomy/DRV_RR_link:
           Value: true
-        LFB_link:
+        exomy/LFB_link:
           Value: true
-        MRB_link:
+        exomy/MRB_link:
           Value: true
-        RFB_link:
+        exomy/RFB_link:
           Value: true
-        STR_LF_link:
+        exomy/STR_LF_link:
           Value: true
-        STR_LM_link:
+        exomy/STR_LM_link:
           Value: true
-        STR_LR_link:
+        exomy/STR_LR_link:
           Value: true
-        STR_RF_link:
+        exomy/STR_RF_link:
           Value: true
-        STR_RM_link:
+        exomy/STR_RM_link:
           Value: true
-        STR_RR_link:
+        exomy/STR_RR_link:
           Value: true
-        base_link:
+        exomy/base_footprint:
           Value: true
-        eyewhite_link:
+        exomy/base_link:
           Value: true
-        odom:
+        exomy/bling_link:
           Value: true
-        pupil_left_link:
+        exomy/camera_accel_frame:
           Value: true
-        pupil_right_link:
+        exomy/camera_accel_optical_frame:
+          Value: true
+        exomy/camera_color_frame:
+          Value: true
+        exomy/camera_color_optical_frame:
+          Value: true
+        exomy/camera_gyro_frame:
+          Value: true
+        exomy/camera_gyro_optical_frame:
+          Value: true
+        exomy/camera_imu_frame:
+          Value: true
+        exomy/camera_imu_optical_frame:
+          Value: true
+        exomy/camera_link:
+          Value: true
+        exomy/eyewhite_link:
+          Value: true
+        exomy/hat_link:
+          Value: true
+        exomy/head_link:
+          Value: true
+        exomy/imu:
+          Value: true
+        exomy/odom:
+          Value: true
+        exomy/pupil_left_link:
+          Value: true
+        exomy/pupil_right_link:
+          Value: true
+        exomy/realsense_link:
+          Value: true
+        unitree/FL_calf:
+          Value: true
+        unitree/FL_foot:
+          Value: true
+        unitree/FL_hip:
+          Value: true
+        unitree/FL_thigh:
+          Value: true
+        unitree/FR_calf:
+          Value: true
+        unitree/FR_foot:
+          Value: true
+        unitree/FR_hip:
+          Value: true
+        unitree/FR_thigh:
+          Value: true
+        unitree/RL_calf:
+          Value: true
+        unitree/RL_foot:
+          Value: true
+        unitree/RL_hip:
+          Value: true
+        unitree/RL_thigh:
+          Value: true
+        unitree/RR_calf:
+          Value: true
+        unitree/RR_foot:
+          Value: true
+        unitree/RR_hip:
+          Value: true
+        unitree/RR_thigh:
+          Value: true
+        unitree/base_link:
+          Value: true
+        unitree/camera_link:
+          Value: true
+        unitree/d455_camera_accel_frame:
+          Value: true
+        unitree/d455_camera_accel_optical_frame:
+          Value: true
+        unitree/d455_camera_bottom_screw_frame:
+          Value: true
+        unitree/d455_camera_color_frame:
+          Value: true
+        unitree/d455_camera_color_optical_frame:
+          Value: true
+        unitree/d455_camera_depth_frame:
+          Value: true
+        unitree/d455_camera_depth_optical_frame:
+          Value: true
+        unitree/d455_camera_gyro_frame:
+          Value: true
+        unitree/d455_camera_gyro_optical_frame:
+          Value: true
+        unitree/d455_camera_imu_optical_frame:
+          Value: true
+        unitree/d455_camera_infra1_frame:
+          Value: true
+        unitree/d455_camera_infra1_optical_frame:
+          Value: true
+        unitree/d455_camera_infra2_frame:
+          Value: true
+        unitree/d455_camera_infra2_optical_frame:
+          Value: true
+        unitree/d455_camera_link:
+          Value: true
+        unitree/hesai_base_link:
+          Value: true
+        unitree/hesai_lidar:
+          Value: true
+        unitree/imu_link:
+          Value: true
+        unitree/odom:
+          Value: true
+        unitree/trunk:
+          Value: true
+        unitree/unitree_lidar:
+          Value: true
+        world:
           Value: true
       Marker Scale: 1
       Name: TF
@@ -103,230 +211,136 @@ Visualization Manager:
       Show Axes: true
       Show Names: false
       Tree:
-        odom:
-          base_link:
-            LFB_link:
-              STR_LF_link:
-                DRV_LF_link:
+        world:
+          exomy/odom:
+            exomy/base_link:
+              exomy/LFB_link:
+                exomy/STR_LF_link:
+                  exomy/DRV_LF_link:
+                    {}
+                exomy/STR_LM_link:
+                  exomy/DRV_LM_link:
+                    {}
+              exomy/MRB_link:
+                exomy/STR_LR_link:
+                  exomy/DRV_LR_link:
+                    {}
+                exomy/STR_RR_link:
+                  exomy/DRV_RR_link:
+                    {}
+              exomy/RFB_link:
+                exomy/STR_RF_link:
+                  exomy/DRV_RF_link:
+                    {}
+                exomy/STR_RM_link:
+                  exomy/DRV_RM_link:
+                    {}
+              exomy/base_footprint:
+                {}
+              exomy/bling_link:
+                {}
+              exomy/head_link:
+                exomy/camera_link:
+                  exomy/camera_accel_frame:
+                    exomy/camera_accel_optical_frame:
+                      {}
+                  exomy/camera_color_frame:
+                    exomy/camera_color_optical_frame:
+                      {}
+                  exomy/camera_gyro_frame:
+                    exomy/camera_gyro_optical_frame:
+                      {}
+                    exomy/camera_imu_frame:
+                      exomy/camera_imu_optical_frame:
+                        {}
+                exomy/eyewhite_link:
+                  exomy/pupil_left_link:
+                    {}
+                  exomy/pupil_right_link:
+                    {}
+                exomy/hat_link:
                   {}
-              STR_LM_link:
-                DRV_LM_link:
+                exomy/realsense_link:
                   {}
-            MRB_link:
-              STR_LR_link:
-                DRV_LR_link:
+              exomy/imu:
+                {}
+          unitree/odom:
+            unitree/base_link:
+              unitree/hesai_base_link:
+                unitree/hesai_lidar:
                   {}
-              STR_RR_link:
-                DRV_RR_link:
+              unitree/trunk:
+                unitree/FL_hip:
+                  unitree/FL_thigh:
+                    unitree/FL_calf:
+                      unitree/FL_foot:
+                        {}
+                unitree/FR_hip:
+                  unitree/FR_thigh:
+                    unitree/FR_calf:
+                      unitree/FR_foot:
+                        {}
+                unitree/RL_hip:
+                  unitree/RL_thigh:
+                    unitree/RL_calf:
+                      unitree/RL_foot:
+                        {}
+                unitree/RR_hip:
+                  unitree/RR_thigh:
+                    unitree/RR_calf:
+                      unitree/RR_foot:
+                        {}
+                unitree/camera_link:
                   {}
-            RFB_link:
-              STR_RF_link:
-                DRV_RF_link:
+                unitree/d455_camera_bottom_screw_frame:
+                  unitree/d455_camera_link:
+                    unitree/d455_camera_accel_frame:
+                      unitree/d455_camera_accel_optical_frame:
+                        {}
+                    unitree/d455_camera_color_frame:
+                      unitree/d455_camera_color_optical_frame:
+                        {}
+                    unitree/d455_camera_depth_frame:
+                      unitree/d455_camera_depth_optical_frame:
+                        {}
+                    unitree/d455_camera_gyro_frame:
+                      unitree/d455_camera_gyro_optical_frame:
+                        unitree/d455_camera_imu_optical_frame:
+                          {}
+                    unitree/d455_camera_infra1_frame:
+                      unitree/d455_camera_infra1_optical_frame:
+                        {}
+                    unitree/d455_camera_infra2_frame:
+                      unitree/d455_camera_infra2_optical_frame:
+                        {}
+                unitree/imu_link:
                   {}
-              STR_RM_link:
-                DRV_RM_link:
-                  {}
+              unitree/unitree_lidar:
+                {}
       Update Interval: 0
       Value: true
-    - Alpha: 1
-      Autocompute Intensity Bounds: true
-      Autocompute Value Bounds:
-        Max Value: 10
-        Min Value: -10
-        Value: true
-      Axis: Z
-      Channel Name: intensity
-      Class: rviz_default_plugins/PointCloud2
-      Color: 255; 255; 255
-      Color Transformer: Intensity
-      Decay Time: 0
-      Enabled: false
-      Invert Rainbow: false
-      Max Color: 255; 255; 255
-      Max Intensity: 186
-      Min Color: 0; 0; 0
-      Min Intensity: 6
-      Name: PointCloud2
-      Position Transformer: XYZ
-      Selectable: true
-      Size (Pixels): 3
-      Size (m): 0.05000000074505806
-      Style: Boxes
+    - Class: rviz_default_plugins/Camera
+      Enabled: true
+      Far Plane Distance: 100
+      Image Rendering: background and overlay
+      Name: Camera
+      Overlay Alpha: 0.5
       Topic:
         Depth: 5
         Durability Policy: Volatile
         History Policy: Keep Last
         Reliability Policy: Best Effort
-        Value: /utlidar/cloud
-      Use Fixed Frame: true
-      Use rainbow: true
-      Value: false
-    - Alpha: 1
-      Autocompute Intensity Bounds: true
-      Autocompute Value Bounds:
-        Max Value: 10
-        Min Value: -10
+        Value: /exomy/jetson/trackhist/compressed
+      Value: true
+      Visibility:
+        Grid: true
+        TF: true
         Value: true
-      Axis: Z
-      Channel Name: intensity
-      Class: rviz_default_plugins/PointCloud2
-      Color: 255; 255; 255
-      Color Transformer: Intensity
-      Decay Time: 0
-      Enabled: false
-      Invert Rainbow: false
-      Max Color: 255; 255; 255
-      Max Intensity: 255
-      Min Color: 0; 0; 0
-      Min Intensity: 0
-      Name: PointCloud2
-      Position Transformer: XYZ
-      Selectable: true
-      Size (Pixels): 3
-      Size (m): 0.009999999776482582
-      Style: Flat Squares
-      Topic:
-        Depth: 5
-        Durability Policy: Volatile
-        History Policy: Keep Last
-        Reliability Policy: Best Effort
-        Value: /hesai/pointcloud_raw
-      Use Fixed Frame: true
-      Use rainbow: true
-      Value: false
-    - Alpha: 1
-      Buffer Length: 1
-      Class: rviz_default_plugins/Path
-      Color: 25; 255; 0
-      Enabled: true
-      Head Diameter: 0.30000001192092896
-      Head Length: 0.20000000298023224
-      Length: 0.30000001192092896
-      Line Style: Lines
-      Line Width: 0.029999999329447746
-      Name: Path
-      Offset:
-        X: 0
-        Y: 0
-        Z: 0
-      Pose Color: 255; 85; 255
-      Pose Style: None
-      Radius: 0.029999999329447746
-      Shaft Diameter: 0.10000000149011612
-      Shaft Length: 0.10000000149011612
-      Topic:
-        Depth: 5
-        Durability Policy: Volatile
-        Filter size: 10
-        History Policy: Keep Last
-        Reliability Policy: Reliable
-        Value: /exomy/pathgt
-      Value: true
-    - Alpha: 1
-      Buffer Length: 1
-      Class: rviz_default_plugins/Path
-      Color: 25; 255; 0
-      Enabled: true
-      Head Diameter: 0.30000001192092896
-      Head Length: 0.20000000298023224
-      Length: 0.30000001192092896
-      Line Style: Lines
-      Line Width: 0.029999999329447746
-      Name: Path
-      Offset:
-        X: 0
-        Y: 0
-        Z: 0
-      Pose Color: 255; 85; 255
-      Pose Style: None
-      Radius: 0.029999999329447746
-      Shaft Diameter: 0.10000000149011612
-      Shaft Length: 0.10000000149011612
-      Topic:
-        Depth: 5
-        Durability Policy: Volatile
-        Filter size: 10
-        History Policy: Keep Last
-        Reliability Policy: Reliable
-        Value: /exomy/pathimu
-      Value: true
-    - Alpha: 1
-      Autocompute Intensity Bounds: true
-      Autocompute Value Bounds:
-        Max Value: 10
-        Min Value: -10
-        Value: true
-      Axis: Z
-      Channel Name: intensity
-      Class: rviz_default_plugins/PointCloud2
-      Color: 255; 255; 255
-      Color Transformer: RGB8
-      Decay Time: 0
-      Enabled: true
-      Invert Rainbow: false
-      Max Color: 255; 255; 255
-      Max Intensity: 4096
-      Min Color: 0; 0; 0
-      Min Intensity: 0
-      Name: PointCloud2
-      Position Transformer: XYZ
-      Selectable: true
-      Size (Pixels): 3
-      Size (m): 0.009999999776482582
-      Style: Flat Squares
-      Topic:
-        Depth: 5
-        Durability Policy: Volatile
-        History Policy: Keep Last
-        Reliability Policy: Reliable
-        Value: /camera/depth/color/points
-      Use Fixed Frame: true
-      Use rainbow: true
-      Value: true
-    - Alpha: 1
-      Autocompute Intensity Bounds: true
-      Class: grid_map_rviz_plugin/GridMap
-      Color: 200; 200; 200
-      Color Layer: color
-      Color Transformer: ColorLayer
-      Enabled: true
-      Height Layer: elevation
-      Height Transformer: GridMapLayer
-      History Length: 1
-      Invert Rainbow: false
-      Max Color: 255; 255; 255
-      Max Intensity: 10
-      Min Color: 0; 0; 0
-      Min Intensity: 0
-      Name: GridMap
-      Show Grid Lines: true
-      Topic:
-        Depth: 5
-        Durability Policy: Volatile
-        Filter size: 10
-        History Policy: Keep Last
-        Reliability Policy: Reliable
-        Value: /map
-      Use Rainbow: false
-      Value: true
-    - Class: rviz_default_plugins/Image
-      Enabled: true
-      Max Value: 1
-      Median window: 5
-      Min Value: 0
-      Name: Image
-      Normalize Range: true
-      Topic:
-        Depth: 5
-        Durability Policy: Volatile
-        History Policy: Keep Last
-        Reliability Policy: Reliable
-        Value: /exomy/trackhist
-      Value: true
+      Zoom Factor: 1
   Enabled: true
   Global Options:
     Background Color: 48; 48; 48
-    Fixed Frame: odom
+    Fixed Frame: world
     Frame Rate: 30
   Name: root
   Tools:
@@ -369,35 +383,35 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz_default_plugins/Orbit
-      Distance: 9.212141036987305
+      Distance: 10.689250946044922
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
         Swap Stereo Eyes: false
         Value: false
       Focal Point:
-        X: 1.4596120119094849
-        Y: -0.09807939827442169
-        Z: -1.4774359464645386
+        X: 3.4085702896118164
+        Y: 5.188032150268555
+        Z: -0.13805563747882843
       Focal Shape Fixed Size: true
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 0.8247966766357422
+      Pitch: 1.1747963428497314
       Target Frame: <Fixed Frame>
       Value: Orbit (rviz_default_plugins)
-      Yaw: 3.157388687133789
+      Yaw: 4.747382164001465
     Saved: ~
 Window Geometry:
+  Camera:
+    collapsed: false
   Displays:
     collapsed: false
   Height: 1013
   Hide Left Dock: false
   Hide Right Dock: false
-  Image:
-    collapsed: false
-  QMainWindow State: 000000ff00000000fd0000000400000000000001d000000357fc020000000afb0000001200530065006c0065006300740069006f006e00000001e10000009b0000005c00fffffffb0000001e0054006f006f006c002000500072006f007000650072007400690065007302000001ed000001df00000185000000a3fb000000120056006900650077007300200054006f006f02000001df000002110000018500000122fb000000200054006f006f006c002000500072006f0070006500720074006900650073003203000002880000011d000002210000017afb000000100044006900730070006c006100790073010000003d00000217000000c900fffffffb0000002000730065006c0065006300740069006f006e00200062007500660066006500720200000138000000aa0000023a00000294fb00000014005700690064006500530074006500720065006f02000000e6000000d2000003ee0000030bfb0000000c004b0069006e0065006300740200000186000001060000030c00000261fb0000000c00430061006d006500720061000000029d0000016d0000000000000000fb0000000a0049006d006100670065010000025a0000013a0000001600ffffff000000010000010f00000357fc0200000003fb0000001e0054006f006f006c002000500072006f00700065007200740069006500730100000041000000780000000000000000fb0000000a00560069006500770073010000003d00000357000000a400fffffffb0000001200530065006c0065006300740069006f006e010000025a000000b200000000000000000000000200000490000000a9fc0100000001fb0000000a00560069006500770073030000004e00000080000002e10000019700000003000006900000003efc0100000002fb0000000800540069006d00650100000000000006900000026600fffffffb0000000800540069006d00650100000000000004500000000000000000000003a50000035700000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
+  QMainWindow State: 000000ff00000000fd0000000400000000000001d000000357fc020000000bfb0000001200530065006c0065006300740069006f006e00000001e10000009b0000005c00fffffffb0000001e0054006f006f006c002000500072006f007000650072007400690065007302000001ed000001df00000185000000a3fb000000120056006900650077007300200054006f006f02000001df000002110000018500000122fb000000200054006f006f006c002000500072006f0070006500720074006900650073003203000002880000011d000002210000017afb000000100044006900730070006c006100790073010000003d0000028a000000c900fffffffb0000002000730065006c0065006300740069006f006e00200062007500660066006500720200000138000000aa0000023a00000294fb00000014005700690064006500530074006500720065006f02000000e6000000d2000003ee0000030bfb0000000c004b0069006e0065006300740200000186000001060000030c00000261fb0000000c00430061006d006500720061000000029d0000016d0000000000000000fb0000000a0049006d006100670065010000025a0000013a0000000000000000fb0000000c00430061006d00650072006101000002cd000000c70000001600ffffff000000010000010f00000357fc0200000003fb0000001e0054006f006f006c002000500072006f00700065007200740069006500730100000041000000780000000000000000fb0000000a00560069006500770073010000003d00000357000000a400fffffffb0000001200530065006c0065006300740069006f006e010000025a000000b200000000000000000000000200000490000000a9fc0100000001fb0000000a00560069006500770073030000004e00000080000002e10000019700000003000006900000003efc0100000002fb0000000800540069006d00650100000000000006900000026600fffffffb0000000800540069006d00650100000000000004500000000000000000000003a50000035700000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
   Selection:
     collapsed: false
   Time:

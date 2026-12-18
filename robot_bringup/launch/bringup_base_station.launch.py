@@ -12,6 +12,7 @@ def launch_setup(context, *args, **kwargs):
   namespace = LaunchConfiguration('namespace').perform(context)
   use_udp_bridge = LaunchConfiguration('udp_bridge').perform(context).lower()
   use_rviz = LaunchConfiguration('rviz').perform(context).lower()
+  robot_config_paths = [p.strip() for p in LaunchConfiguration('robot_config_paths').perform(context).split(',') if p.strip()] or ['']
 
   udp_bridge_cmd = Node(
     package = 'udp_bridge',
@@ -41,7 +42,7 @@ def launch_setup(context, *args, **kwargs):
      executable='tf_merger',
      name='tf_merger',
      namespace=namespace,
-     parameters=[{'config_path': os.path.join(get_package_share_directory('tf_merger'), 'config', 'tf_merger.yaml')}],
+     parameters=[{'config_paths': robot_config_paths}],
   )
 
   rviz_cmd = Node(
@@ -54,7 +55,7 @@ def launch_setup(context, *args, **kwargs):
     remappings=[("/tf", "tf"), ("/tf_static", "tf_static")],
   )
 
-  return [udp_bridge_cmd, rviz_cmd]
+  return [udp_bridge_cmd, tf_merger_cmd, rviz_cmd]
 
 def generate_launch_description():
     declare_namespace_cmd = DeclareLaunchArgument(
@@ -69,9 +70,14 @@ def generate_launch_description():
         'rviz', default_value='false', description='Whether to launch RViz'
     )
 
+    declare_robot_config_paths_cmd = DeclareLaunchArgument(
+        'robot_config_paths', default_value='', description='Comma-separated list of robot YAML config paths'
+    )
+
     return LaunchDescription([
         declare_namespace_cmd,
         declare_udp_bridge_cmd,
         declare_rviz_cmd,
+        declare_robot_config_paths_cmd,
         OpaqueFunction(function=launch_setup)
     ])
